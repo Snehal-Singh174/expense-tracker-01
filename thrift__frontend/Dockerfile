@@ -22,6 +22,11 @@ COPY --from=builder /app/build /usr/share/nginx/html
 # Copy custom nginx config with SPA routing + security headers
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Entrypoint writes VITE_API_URL into /env.js at container startup so the
+# React bundle can read window.__THRIFT_API_URL__ at runtime (no rebuild needed)
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 EXPOSE 80
 
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/entrypoint.sh"]

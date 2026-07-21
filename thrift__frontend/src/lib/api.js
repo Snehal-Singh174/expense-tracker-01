@@ -5,14 +5,16 @@
  * @module api
  */
 
-const RAW_API_URL = import.meta.env.VITE_API_URL || '';
+// Runtime value injected by entrypoint.sh via /env.js (takes priority).
+// Falls back to Vite build-time env var for local Docker Compose usage.
+const RAW_API_URL = window.__THRIFT_API_URL__ || import.meta.env.VITE_API_URL || '';
 
-// Render's `fromService property: host` returns just the hostname without a
-// scheme. Normalise to a full https:// URL so fetch() always gets a valid URL.
+// Render's fromService property: host returns the hostname without a scheme.
+// Normalise to a full https:// URL so fetch() always gets a valid URL.
 const API_BASE_URL = RAW_API_URL
   ? RAW_API_URL.startsWith('http')
-    ? RAW_API_URL.replace(/\/$/, '')          // already has scheme, strip trailing slash
-    : `https://${RAW_API_URL.replace(/\/$/, '')}` // add https://
+    ? RAW_API_URL.replace(/\/$/, '')
+    : `https://${RAW_API_URL.replace(/\/$/, '')}`
   : '';
 
 /**
