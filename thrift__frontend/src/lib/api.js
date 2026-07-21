@@ -5,7 +5,15 @@
  * @module api
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+const RAW_API_URL = import.meta.env.VITE_API_URL || '';
+
+// Render's `fromService property: host` returns just the hostname without a
+// scheme. Normalise to a full https:// URL so fetch() always gets a valid URL.
+const API_BASE_URL = RAW_API_URL
+  ? RAW_API_URL.startsWith('http')
+    ? RAW_API_URL.replace(/\/$/, '')          // already has scheme, strip trailing slash
+    : `https://${RAW_API_URL.replace(/\/$/, '')}` // add https://
+  : '';
 
 /**
  * Fetch wrapper with 10s timeout, 2 retries with exponential backoff,

@@ -40,6 +40,15 @@ services:
     rootDir: thrift__frontend
     runtime: docker
     dockerfilePath: ./Dockerfile
+    # VITE_API_URL must be a build-time Docker ARG (Vite bakes it into the JS
+    # bundle at build time). fromService only injects at runtime so we use
+    # dockerBuildArgs to pass it during the Docker build step.
+    dockerBuildArgs:
+      - key: VITE_API_URL
+        fromService:
+          name: thrift-backend
+          type: web
+          property: host
     envVars:
       - key: VITE_API_URL
         fromService:
