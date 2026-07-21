@@ -46,4 +46,3 @@ services:
           name: thrift-backend
           type: web
           property: host
-          envVarKey: RENDER_EXTERNAL_URL
