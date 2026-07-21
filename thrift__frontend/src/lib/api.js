@@ -7,7 +7,8 @@
 
 // Runtime value injected by entrypoint.sh via /env.js (takes priority).
 // Falls back to Vite build-time env var for local Docker Compose usage.
-const RAW_API_URL = window.__THRIFT_API_URL__ || import.meta.env.VITE_API_URL || '';
+// Use optional chaining — window.__THRIFT_API_URL__ may not exist if env.js failed to load.
+const RAW_API_URL = (window.__THRIFT_API_URL__ ?? '') || import.meta.env.VITE_API_URL || '';
 
 // Render's fromService property: host returns the hostname without a scheme.
 // Normalise to a full https:// URL so fetch() always gets a valid URL.
