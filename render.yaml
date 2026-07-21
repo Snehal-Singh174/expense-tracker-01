@@ -1,0 +1,49 @@
+# Render Blueprint — Thrift Expense Tracker
+# Deploys: PostgreSQL database + Node.js backend + React frontend
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: thrift-db
+    databaseName: thrift_db
+    user: thrift_user
+    plan: free
+    region: oregon
+
+services:
+
+  # ── Backend (Node.js REST API) ──────────────────────────────────────────────
+  - type: web
+    name: thrift-backend
+    region: oregon
+    plan: free
+    rootDir: thrift__backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4011
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thrift-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true   # Render auto-generates a secure random value
+    healthCheckPath: /api/health
+
+  # ── Frontend (React SPA served by nginx) ───────────────────────────────────
+  - type: web
+    name: thrift-frontend
+    region: oregon
+    plan: free
+    rootDir: thrift__frontend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: thrift-backend
+          type: web
+          property: host
+          envVarKey: RENDER_EXTERNAL_URL

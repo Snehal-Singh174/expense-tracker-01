@@ -1,0 +1,104 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Custom CSS Variables */
+:root {
+    --color-primary: #1E3A5F;
+    --color-primary-foreground: #FFFFFF;
+    --color-primary-100: #E8EEF5;
+    --color-primary-500: #2A4F7F;
+    --color-secondary: #3B7DD8;
+    --color-secondary-foreground: #FFFFFF;
+    --color-secondary-100: #E3F0FF;
+    --color-secondary-500: #2B6BC0;
+    --color-background: #F8F9FB;
+    --color-foreground: #1A1D23;
+    --color-surface: #FFFFFF;
+    --color-surface-elevated: #FFFFFF;
+    --color-muted: #F1F3F5;
+    --color-muted-foreground: #6B7280;
+    --color-accent: #E8853D;
+    --color-accent-foreground: #FFFFFF;
+    --color-border: #E2E5EA;
+    --color-input: #E2E5EA;
+    --color-ring: #3B7DD8;
+    --color-on-primary: #FFFFFF;
+    --color-on-secondary: #FFFFFF;
+    --color-on-background: #1A1D23;
+    --color-on-surface: #1A1D23;
+    --color-success: #22A85B;
+    --color-success-foreground: #FFFFFF;
+    --color-success-bg: #ECFDF5;
+    --color-error: #DC3545;
+    --color-error-foreground: #FFFFFF;
+    --color-error-bg: #FEF2F2;
+    --color-destructive: #DC3545;
+    --color-destructive-foreground: #FFFFFF;
+    --color-warning: #E8853D;
+    --color-warning-foreground: #FFFFFF;
+    --color-warning-bg: #FFF7ED;
+    --color-info: #3B7DD8;
+    --color-info-foreground: #FFFFFF;
+    --color-info-bg: #EFF6FF;
+
+    /* Border Radius */
+    --border-radius: 0.75rem;
+    --border-radius-lg: 1rem;
+    --border-radius-md: 0.5rem;
+    --border-radius-sm: 0.25rem;
+}
+
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply antialiased bg-background text-foreground;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    *:focus-visible {
+        outline: 2px solid var(--color-ring);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply px-4 py-2 rounded-md font-medium transition-all duration-200 focus:outline-none inline-flex items-center justify-center gap-2;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-primary-foreground hover:opacity-90 focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    }
+
+    .btn-secondary {
+        @apply bg-secondary text-secondary-foreground hover:opacity-90 focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    }
+
+    .btn-outline {
+        @apply border border-border text-foreground hover:bg-muted focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    }
+
+    .btn-destructive {
+        @apply bg-destructive text-destructive-foreground hover:opacity-90 focus:ring-2 focus:ring-destructive focus:ring-offset-2;
+    }
+
+    .btn-ghost {
+        @apply text-foreground hover:bg-muted focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    }
+
+    .input-field {
+        @apply w-full px-3 py-2.5 bg-surface border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm;
+    }
+
+    .card {
+        @apply bg-surface rounded-lg border border-border p-6;
+    }
+}

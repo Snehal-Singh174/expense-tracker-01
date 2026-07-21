@@ -1,0 +1,22 @@
+services:
+  thrift-frontend:
+    container_name: thrift-frontend
+    image: node:22.13.0-slim
+    working_dir: /app
+    ports:
+      - "4020:4020"
+    volumes:
+      - .:/app
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=development
+      - PORT=4020
+    command: sh -c "npm install && npx vite --host 0.0.0.0 --port 4020"
+    networks:
+      - shared_network
+
+networks:
+  shared_network:
+    name: shared_network

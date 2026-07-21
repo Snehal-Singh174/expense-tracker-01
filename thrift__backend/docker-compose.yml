@@ -1,0 +1,22 @@
+services:
+  thrift-backend:
+    image: node:22.13.0-slim
+    container_name: thrift-backend
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "4011:4011"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=development
+      - PORT=4011
+    command: sh -c "apt-get update -qq && apt-get install -y --no-install-recommends python3 make g++ && npm install && npx tsc && node dist/server.js"
+    networks:
+      - shared_network
+
+networks:
+  shared_network:
+    name: shared_network

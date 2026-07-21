@@ -1,0 +1,89 @@
+# ── Thrift — Full-stack Docker Compose ────────────────────────────────────────
+#
+# Starts all three services on a single private network:
+#   • thrift-database  — PostgreSQL 16
+#   • thrift-backend   — Node.js / Express API  (internal port 4011)
+#   • thrift-frontend  — nginx serving React + proxying /api/* to backend
+#
+# The ONLY port exposed to the host is 80 (frontend).
+# The frontend nginx config forwards every /api/* request to thrift-backend
+# over the internal Docker network, so no public backend URL is ever needed.
+#
+# Usage:
+#   cp .env.example .env          # fill in DB credentials + JWT secret
+#   docker compose up --build     # first run (builds images)
+#   docker compose up -d          # subsequent runs (detached)
+#   docker compose down -v        # stop and remove volumes (wipes DB data)
+#
+# After startup, open:  http://localhost
+# Demo login:  demo@thrift.app / password123
+
+services:
+
+  # ── 1. Database ─────────────────────────────────────────────────────────────
+  thrift-database:
+    image: postgres:16.4-alpine
+    container_name: thrift-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-thrift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-thrift_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-thrift_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-thrift} -d ${POSTGRES_DB:-thrift_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - thrift_net
+
+  # ── 2. Backend ──────────────────────────────────────────────────────────────
+  thrift-backend:
+    build:
+      context: ./thrift__backend
+      dockerfile: Dockerfile
+    container_name: thrift-backend
+    restart: unless-stopped
+    # Port 4011 is NOT exposed to the host — only reachable by other containers
+    # on thrift_net (specifically, the nginx proxy inside thrift-frontend).
+    expose:
+      - "4011"
+    environment:
+      NODE_ENV: production
+      PORT: 4011
+      DATABASE_URL: postgres://${POSTGRES_USER:-thrift}:${POSTGRES_PASSWORD:-thrift_secret}@thrift-database:5432/${POSTGRES_DB:-thrift_db}
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret}
+    depends_on:
+      thrift-database:
+        condition: service_healthy
+    networks:
+      - thrift_net
+
+  # ── 3. Frontend ─────────────────────────────────────────────────────────────
+  thrift-frontend:
+    build:
+      context: ./thrift__frontend
+      dockerfile: Dockerfile
+      args:
+        # Empty string → api.js falls back to '' → all fetch() calls go to
+        # /api/... on the same origin → nginx proxies them to thrift-backend.
+        VITE_API_URL: ""
+    container_name: thrift-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"        # The only port visible outside Docker
+    depends_on:
+      - thrift-backend
+    networks:
+      - thrift_net
+
+# ── Volumes & Networks ─────────────────────────────────────────────────────────
+volumes:
+  pgdata:
+
+networks:
+  thrift_net:
+    driver: bridge
