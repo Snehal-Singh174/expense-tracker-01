@@ -44,7 +44,4 @@ services:
     # into /env.js before nginx starts, so the SPA reads window.__THRIFT_API_URL__.
     envVars:
       - key: VITE_API_URL
-        fromService:
-          name: thrift-backend
-          type: web
-          property: host
+        value: https://thrift-backend-i04u.onrender.com
