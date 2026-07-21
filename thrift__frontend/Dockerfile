@@ -8,8 +8,6 @@ RUN npm ci --ignore-scripts
 
 COPY . .
 
-# VITE_API_URL is intentionally empty so all /api/* requests go to the same
-# origin. nginx (stage 2) then proxies them to the backend container.
 ARG VITE_API_URL=""
 ENV VITE_API_URL=$VITE_API_URL
 
@@ -18,7 +16,7 @@ RUN npm run build
 # ── Stage 2: Serve with nginx ─────────────────────────────────────────────────
 FROM nginx:1.27-alpine AS production
 
-# Copy built static files
+# Copy built static files (Vite outputs to build/ per vite.config.mjs)
 COPY --from=builder /app/build /usr/share/nginx/html
 
 # Copy custom nginx config with SPA routing + security headers
