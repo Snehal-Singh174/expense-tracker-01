@@ -13,8 +13,27 @@ let seeded = false;
 // Body parser
 app.use(express.json({ limit: '1mb' }));
 
-// Preflight handler — responds 204 with no CORS headers (nginx adds them)
-app.options('*', (_req, res) => res.sendStatus(204));
+// CORS — allow the Render frontend and localhost dev origins
+const ALLOWED_ORIGINS = [
+  /\.onrender\.com$/,       // any onrender.com subdomain (covers all Render deploys)
+  /^http:\/\/localhost/,    // local dev
+  /^http:\/\/127\.0\.0\.1/, // local dev
+];
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin || '';
+  const allowed = ALLOWED_ORIGINS.some((pattern) => pattern.test(origin));
+  if (allowed) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 // Health check — available after startup
 app.get('/api/health', (_req, res) => {
